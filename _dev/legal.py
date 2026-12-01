@@ -118,12 +118,12 @@ if (location.hostname === "withpoise.app") {{
 </script>
 </head>
 <!-- The one switch, as on the home page: data-cta="soon" before launch, "launch" on release day (README, Going live). -->
-<body data-cta="soon">
+<body data-cta="launch">
 <div class="wrap">
 
   <nav class="top" aria-label="Site">
 {LOCKUP}
-    <a class="top-get" href="https://apps.apple.com/app/idAPPSTOREID">Get Poise</a>
+    <a class="top-get" href="https://apps.apple.com/app/apple-store/id6781110726?pt=128888486&amp;ct=website&amp;mt=8">Get Poise</a>
   </nav>
 
   <main class="page plain">
