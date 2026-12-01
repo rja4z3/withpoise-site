@@ -177,6 +177,10 @@ body[data-cta="soon"] .top-get { display: none; }
   .hero .lede { order: 2; }
   .hero .hero-phone { order: 3; margin: 48px auto 36px; }   /* outweighs the .hero-phone margin set further down */
   .hero .cta { order: 4; margin-top: 0; align-self: stretch; }   /* the call to action spans the width in both states */
+  /* Launch state, on the owner's word of Dec 1, 2026 (he ruled on now-and-proposed pictures): the App Store badge comes
+     before the phone, so it is on the first screen, and the price line under the badge is gone from the page. */
+  body[data-cta="launch"] .hero .cta-launch { order: 3; margin-top: 30px; }
+  body[data-cta="launch"] .hero .hero-phone { order: 4; margin: 44px auto 0; }
 }
 .fine a, .more a, .qa a { color: var(--evergreen); text-decoration: underline; text-underline-offset: 3px; }
 .fine a:hover, .more a:hover, .qa a:hover { color: var(--clay); }
