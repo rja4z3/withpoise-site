@@ -1,0 +1,48 @@
+# Checks every 15 minutes that the website and the Refine server answer.
+# When a check fails, GitHub emails the owner of this repository ("Run failed: Poise is-it-up check").
+# GitHub may start a scheduled run late, and it switches scheduled runs off after 60 days without a commit here.
+name: Poise is-it-up check
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      fail_on_purpose:
+        description: 'Fail this run on purpose, to test the email. Nothing is down.'
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The website answers
+        run: |
+          for try in 1 2 3; do
+            code=$(curl -sS -m 20 -o page.html -w '%{http_code}' https://withpoise.app/ || echo 000)
+            if [ "$code" = "200" ] && grep -q 'A moment before every message' page.html; then echo "website: up"; exit 0; fi
+            echo "website: try $try got $code"; sleep 20
+          done
+          echo "::error::withpoise.app did not answer"; exit 1
+
+      - name: The Refine server answers
+        if: always()
+        env:
+          REFINE_URL: ${{ secrets.REFINE_URL }}
+        run: |
+          if [ -z "$REFINE_URL" ]; then echo "::error::The REFINE_URL secret is missing"; exit 1; fi
+          for try in 1 2 3; do
+            code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' "$REFINE_URL" || echo 000)
+            if [ "$code" != "000" ] && [ "$code" -lt 500 ]; then echo "Refine server: up"; exit 0; fi
+            echo "Refine server: try $try got $code"; sleep 20
+          done
+          echo "::error::The Refine server did not answer"; exit 1
+
+      - name: Fail on purpose (a test of the email)
+        if: ${{ inputs.fail_on_purpose }}
+        run: |
+          echo "::error::This is a test of the email. Nothing is down."; exit 1
